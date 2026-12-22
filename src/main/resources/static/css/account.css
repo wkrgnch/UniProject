@@ -1,0 +1,261 @@
+/* Общие стили */
+
+:root {
+    --wine: #733646;
+    --ink: #292529;
+    --line: #dfd9d5;
+    --paper: #f7f5f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+}
+
+a {
+    color: var(--wine);
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+h1 {
+    margin: 0;
+    font: 400 clamp(32px, 3.2vw, 44px)/1.15 Georgia, serif;
+}
+
+/* Страница входа */
+
+.login {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 4vw;
+}
+
+.spread {
+    width: min(100%, 990px);
+    display: grid;
+    grid-template-columns: 45% 55%;
+    background: white;
+    box-shadow: 0 15px 48px #3d1c2110;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.cover {
+    background: #663140;
+    color: #fffaf5;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.cover p {
+    margin: 0;
+    font: 26px/1.2 Georgia, serif;
+}
+
+/* Иллюстрация на странице входа */
+
+.drawing {
+    height: 310px;
+    margin: 42px -12px;
+    background: url("images/login.png") center / contain no-repeat;
+}
+
+/* Форма входа */
+
+.entry {
+    padding: clamp(32px, 5vw, 80px);
+    display: grid;
+    align-items: center;
+}
+
+.muted {
+    margin: 12px 0 32px;
+    color: #675f61;
+}
+
+.notice {
+    padding: 12px;
+    color: #702b3b;
+    background: #f8edef;
+    border-left: 3px solid;
+}
+
+label {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 6px;
+}
+
+input,
+button {
+    border-radius: 7px;
+    padding: 12px 14px;
+    font: inherit;
+}
+
+input {
+    width: 100%;
+    color: inherit;
+    border: 1px solid #b1a7a5;
+}
+
+:focus-visible {
+    outline: 3px solid #aa6673;
+    outline-offset: 3px;
+}
+
+button {
+    border: none;
+    color: white;
+    background: var(--wine);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #542533;
+}
+
+.entry button {
+    width: 100%;
+    margin-top: 30px;
+}
+
+/* Личный кабинет */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 6vw;
+}
+
+header button {
+    font-size: 15px;
+    padding: 9px 20px;
+}
+
+.profile {
+    margin: 10vh auto;
+    width: min(88%, 850px);
+    overflow-wrap: anywhere;
+}
+
+.overline {
+    color: var(--wine);
+    font-weight: 600;
+}
+
+dl {
+    margin: 36px 0;
+    padding: 24px 0;
+    border-block: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    gap: 16px;
+}
+
+dt {
+    color: #675f61;
+}
+
+dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Мобильная версия */
+
+@media (max-width: 720px) {
+    .spread {
+        grid-template-columns: 100%;
+    }
+
+    .drawing,
+    .cover p {
+        display: none;
+    }
+
+    .entry,
+    .cover {
+        padding: 24px;
+    }
+
+    .profile {
+        margin: 50px auto;
+    }
+
+    dl {
+        display: block;
+    }
+
+    dd + dt {
+        margin-top: 18px;
+    }
+}
+
+/* Страницы ошибок */
+
+.error-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.error-content {
+    max-width: 35rem;
+}
+
+.error-code {
+    margin: 0 0 22px;
+    color: var(--wine);
+    font: 400 clamp(100px, 16vw, 168px)/1 Georgia, serif;
+    letter-spacing: -.045em;
+}
+
+.error-content h1 {
+    font-size: clamp(29px, 4vw, 42px);
+}
+
+.error-content h1 + p {
+    margin: 14px auto 30px;
+    color: #675f61;
+    text-wrap: balance;
+}
+
+.error-back {
+    display: inline-block;
+    padding: 13px 24px;
+    background: var(--wine);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.error-back:hover {
+    background: #542533;
+}

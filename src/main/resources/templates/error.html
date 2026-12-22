@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${status + ' · UniProject'}">Ошибка · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+</head>
+<body class="error-page">
+<main class="error-content">
+    <p class="error-code" th:text="${status}">403</p>
+    <div th:switch="${status}">
+        <div th:case="403">
+            <h1>Доступ ограничен</h1>
+            <p>У вашей учётной записи нет доступа к этой странице.</p>
+        </div>
+        <div th:case="404">
+            <h1>Страница не найдена</h1>
+            <p>Проверьте адрес. Возможно, страница была перемещена или удалена.</p>
+        </div>
+        <div th:case="401">
+            <h1>Требуется вход</h1>
+            <p>Войдите в систему, чтобы продолжить.</p>
+        </div>
+        <div th:case="400">
+            <h1>Некорректный запрос</h1>
+            <p>Проверьте введённые данные и повторите попытку.</p>
+        </div>
+        <div th:case="500">
+            <h1>Ошибка сервера</h1>
+            <p>Не удалось обработать запрос. Попробуйте ещё раз чуть позже.</p>
+        </div>
+        <div th:case="*">
+            <h1>Не удалось выполнить запрос</h1>
+            <p>Попробуйте ещё раз через несколько минут.</p>
+        </div>
+    </div>
+    <a class="error-back" th:href="@{/}"
+       th:text="${status == 401 ? 'Войти в систему' : 'Вернуться в личный кабинет'}">Вернуться в личный кабинет</a>
+</main>
+</body>
+</html>
