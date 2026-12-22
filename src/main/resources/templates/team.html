@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Состав команды · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('projects')}"></header>
+<main class="workspace">
+    <a th:href="@{/coordinator/projects}">К проектам</a>
+    <h1 th:text="${project.title}"></h1>
+    <div th:replace="~{navigation :: feedback}"></div>
+    <div class="layout" th:with="editable=${project.status.code != 'completed'}"
+         th:classappend="${editable} ? 'with-editor'">
+        <aside class="editor" th:if="${editable}">
+            <h2>Добавить студента</h2>
+            <p>Свободно <strong th:text="${places}"></strong> из <span th:text="${capacity}"></span> мест</p>
+            <form method="post" th:if="${places > 0}"
+                  th:action="@{/coordinator/projects/{id}/team(id=${project.id})}">
+                <label for="student">Студент и группа</label>
+                <select id="student" name="studentId" required>
+                    <option value="">Выберите студента</option>
+                    <option th:each="s : ${students}" th:value="${s.id}"
+                            th:text="${s.user.fullName + ' · ' + s.group.groupNumber}"></option>
+                </select>
+                <button type="submit">Добавить в команду</button>
+            </form>
+            <p th:unless="${places > 0}">Команда заполнена.</p>
+            <p><a th:href="@{/coordinator/registration}">Сроки записи</a></p>
+        </aside>
+        <div class="listing">
+            <article>
+                <h2>Состав и история участия</h2>
+                <p th:if="${members.isEmpty()}">Участников пока нет.</p>
+                <section class="choice" th:each="member : ${members}">
+                    <p class="state" th:unless="${member.active}">Участие завершено</p>
+                    <strong th:text="${member.name}"></strong>
+                    <span th:text="${member.groupNumber}"></span>
+                    <p>
+                        <span th:text="${#temporals.format(member.joined, 'dd.MM.yyyy')}"></span> —
+                        <span th:text="${#temporals.format(member.end, 'dd.MM.yyyy')}"></span>
+                    </p>
+                    <p class="state" th:if="${member.reason != null}" th:switch="${member.reason}">
+                        <span th:case="'expelled'">Отчисление</span>
+                        <span th:case="'final_semester'">Выпускной семестр</span>
+                        <span th:case="*">Закрытая запись</span>
+                    </p>
+                    <form th:if="${editable and member.removable}" method="post"
+                          th:action="@{/coordinator/projects/{id}/team/{entry}/remove(id=${project.id},entry=${member.id})}">
+                        <button type="submit" class="secondary">Исключить из команды</button>
+                    </form>
+                </section>
+            </article>
+        </div>
+    </div>
+</main>
+</body>
+</html>

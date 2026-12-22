@@ -11,6 +11,9 @@
 <header th:replace="~{navigation :: bar('projects')}"></header>
 <main class="workspace">
     <h1 th:text="${manage ? 'Проекты' : 'Мои проекты'}"></h1>
+    <p th:if="${manage}">
+        <a th:href="@{/coordinator/registration}">Настроить сроки записи</a>
+    </p>
     <div th:if="${changedId == null}">
         <div th:replace="~{navigation :: feedback}"></div>
     </div>
@@ -62,6 +65,9 @@
                     <dd th:if="${p.actualEndDate != null}"
                         th:text="${#temporals.format(p.actualEndDate, 'dd.MM.yyyy')}"></dd>
                 </dl>
+                <p th:if="${manage}">
+                    <a th:href="@{/coordinator/projects/{id}/team(id=${p.id})}">Состав команды</a>
+                </p>
                 <div th:if="${manage and p.status.code != 'completed'}">
                     <details th:open="${changedId == p.id and problem != null}">
                         <summary>Назначить руководителя и заказчика</summary>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Сроки записи · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('projects')}"></header>
+<main class="workspace">
+    <a th:href="@{/coordinator/projects}">К проектам</a>
+    <h1>Сроки записи</h1>
+    <p><span th:text="${year}"></span>/<span th:text="${year + 1}"></span> учебный год</p>
+    <div th:replace="~{navigation :: feedback}"></div>
+    <div class="layout periods">
+        <form class="editor" method="post" th:action="@{/coordinator/registration}"
+              th:each="kind : ${periodKinds}"
+              th:with="main=${kind == 'year'}, period=${main ? annual : spring},
+                       limits=${main ? mainWindow : springWindow}">
+            <h2 th:text="${main ? 'Основная запись' : 'Весенняя запись'}"></h2>
+            <p th:text="${main ? 'Для студентов со второго курса' : 'Для первокурсников'}"></p>
+            <p>
+                Выберите до четырёх дней подряд в пределах
+                <strong th:text="${#temporals.format(limits.first, 'dd.MM')}"></strong> —
+                <strong th:text="${#temporals.format(limits.last, 'dd.MM')}"></strong>.
+                Обе даты включены.
+            </p>
+            <p class="feedback warning"
+               th:if="${period != null and !limits.accepts(period.registrationOpen, period.registrationClose)}">
+                Прежние сроки недействительны. Сохраните новые даты, чтобы открыть запись.
+            </p>
+            <input type="hidden" name="kind" th:value="${kind}">
+            <label th:for="${kind + '-open'}">Открыть запись</label>
+            <input type="date" name="open" th:id="${kind + '-open'}" required
+                   th:min="${limits.first}" th:max="${limits.last}"
+                   th:value="${period?.registrationOpen}">
+            <label th:for="${kind + '-close'}">Последний день записи</label>
+            <input type="date" name="close" th:id="${kind + '-close'}" required
+                   th:min="${limits.first}" th:max="${limits.last}"
+                   th:value="${period?.registrationClose}">
+            <button type="submit">Сохранить сроки</button>
+        </form>
+    </div>
+    <section class="layout listing">
+        <article>
+            <h2>Распределение после закрытия записи</h2>
+            <p th:if="${unassigned.isEmpty()}">Сейчас нет студентов для распределения.</p>
+            <form th:unless="${unassigned.isEmpty()}" method="post"
+                  th:action="@{/coordinator/registration/allocate}">
+                <p>Система случайно выберет один подходящий проект со свободным местом.
+                    Студент сразу войдёт в команду.</p>
+                <label for="student">Студент без проекта</label>
+                <select id="student" name="studentId" required>
+                    <option value="">Выберите студента</option>
+                    <option th:each="student : ${unassigned}" th:value="${student.id}"
+                            th:text="${student.user.fullName + ' · ' + student.group.groupNumber}"></option>
+                </select>
+                <button type="submit">Распределить студента</button>
+            </form>
+        </article>
+    </section>
+</main>
+</body>
+</html>

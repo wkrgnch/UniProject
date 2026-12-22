@@ -26,13 +26,6 @@ public class TopicController {
         return "topics";
     }
 
-    @GetMapping("/student/topics")
-    public String catalog(Model model) {
-        model.addAttribute("manage", false);
-        model.addAttribute("topics", topics.published());
-        return "topics";
-    }
-
     @PostMapping("/coordinator/topics")
     public String create(Principal principal, @RequestParam String title,
                          @RequestParam String description,

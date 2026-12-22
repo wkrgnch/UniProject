@@ -17,6 +17,13 @@
         <dd th:text="${role}"></dd>
         <dt>Электронная почта</dt>
         <dd th:text="${email}"></dd>
+        <th:block th:if="${roleCode == 'student'}">
+            <dt>Закреплённый проект</dt>
+            <dd>
+                <a th:href="@{/student/topics}"
+                   th:text="${selection == null ? 'Выбрать проект' : selection.project.title}"></a>
+            </dd>
+        </th:block>
     </dl>
 </main>
 </body>

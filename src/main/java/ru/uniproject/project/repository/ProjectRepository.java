@@ -32,4 +32,13 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
             group by p.supervisor.id
             """)
     List<SupervisorLoad> currentLoads();
+
+    @Query("""
+            select p.id from Project p
+            where p.status.code in ('forming', 'in_progress')
+              and p.topic.published = true
+              and p.supervisor is not null
+            order by p.id
+            """)
+    List<Long> findAllocationCandidates();
 }

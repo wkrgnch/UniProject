@@ -12,6 +12,16 @@
 <main class="workspace">
     <h1>Темы проектов</h1>
     <div th:replace="~{navigation :: feedback}"></div>
+    <th:block th:unless="${manage}">
+        <p class="feedback" th:if="${selection != null}">
+            Ваш проект — <strong th:text="${selection.project.title}"></strong>.
+            Участие до <span th:text="${#temporals.format(selection.period.endDate, 'dd.MM.yyyy')}"></span>.
+        </p>
+        <p th:if="${selection == null and period != null}">
+            Запись с <span th:text="${#temporals.format(period.registrationOpen, 'dd.MM.yyyy')}"></span>
+            по <span th:text="${#temporals.format(period.registrationClose, 'dd.MM.yyyy')}"></span> включительно.
+        </p>
+    </th:block>
     <section class="layout" th:classappend="${manage} ? 'with-editor'">
         <form class="editor" th:if="${manage}" method="post" th:action="@{/coordinator/topics}">
             <h2>Новая тема</h2>
@@ -33,6 +43,22 @@
                    th:text="${topic.published ? 'Опубликовано' : 'Черновик'}"></p>
                 <h2 th:text="${topic.title}"></h2>
                 <p class="description" th:text="${topic.description}"></p>
+                <th:block th:unless="${manage}">
+                    <p th:if="${choices[topic.id] == null}">Проектов для записи пока нет.</p>
+                    <section class="choice" th:each="option : ${choices[topic.id]}">
+                        <h3 th:text="${option.title}"></h3>
+                        <span th:text="${option.supervisor}"></span>
+                        <p>Свободных мест — <strong th:text="${option.places}"></strong></p>
+                        <p class="state" th:if="${selection != null and selection.project.id == option.id}">
+                            Вы записаны на этот проект
+                        </p>
+                        <p th:if="${selection == null and option.reason != null}" th:text="${option.reason}"></p>
+                        <form th:if="${option.reason == null}" method="post"
+                              th:action="@{/student/projects/{id}/enroll(id=${option.id})}">
+                            <button type="submit">Записаться на проект</button>
+                        </form>
+                    </section>
+                </th:block>
                 <form th:if="${manage and !topic.published}" method="post"
                       th:action="@{/coordinator/topics/{id}/publish(id=${topic.id})}">
                     <button class="secondary" type="submit">Опубликовать</button>

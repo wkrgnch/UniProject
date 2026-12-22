@@ -193,3 +193,30 @@
         display: block;
     }
 }
+
+/* Набор и состав команды */
+
+.choice {
+    padding-top: 18px;
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.choice h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.choice p {
+    margin: 8px 0;
+}
+
+.choice button {
+    margin-top: 8px;
+}
+
+@media (min-width: 841px) {
+    .periods {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,7 +1,6 @@
 package ru.uniproject.project.service;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +20,7 @@ import ru.uniproject.user.service.DirectoryService;
 @Transactional(readOnly = true)
 public class ProjectService {
 
+    private final AcademicCalendar calendar;
     private final ProjectRepository projects;
     private final ProjectStatusRepository statuses;
     private final ProjectMembershipRepository memberships;
@@ -35,7 +35,8 @@ public class ProjectService {
 
     public ProjectService(ProjectRepository projects, ProjectStatusRepository statuses,
                           ProjectMembershipRepository memberships, TopicService topics,
-                          DirectoryService directory) {
+                          DirectoryService directory, AcademicCalendar calendar) {
+        this.calendar = calendar;
         this.projects = projects;
         this.statuses = statuses;
         this.memberships = memberships;
@@ -107,7 +108,7 @@ public class ProjectService {
     public void changeStatus(Long id, String target) {
         Project project = lockActiveProject(id);
         String current = project.getStatus().getCode();
-        LocalDate today = LocalDate.now(ZoneId.of("Europe/Moscow"));
+        LocalDate today = calendar.today();
 
         if ("forming".equals(current) && "in_progress".equals(target)) {
             if (project.getSupervisor() == null) {
