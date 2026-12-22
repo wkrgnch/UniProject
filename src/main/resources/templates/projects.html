@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проекты · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('projects')}"></header>
+<main class="workspace">
+    <h1 th:text="${manage ? 'Проекты' : 'Мои проекты'}"></h1>
+    <div th:if="${changedId == null}">
+        <div th:replace="~{navigation :: feedback}"></div>
+    </div>
+    <section class="layout" th:classappend="${manage} ? 'with-editor'">
+        <aside class="editor" th:if="${manage}">
+            <h2>Новый проект</h2>
+            <p th:if="${topics.isEmpty()}">
+                Сначала <a th:href="@{/coordinator/topics}">опубликуйте тему</a>.
+            </p>
+            <form th:unless="${topics.isEmpty()}" method="post" th:action="@{/coordinator/projects}">
+                <label for="topic">Опубликованная тема</label>
+                <select id="topic" name="topicId" required>
+                    <option value="">Выберите тему</option>
+                    <option th:each="topic : ${topics}" th:value="${topic.id}"
+                            th:selected="${topic.id == selectedTopic}" th:text="${topic.title}"></option>
+                </select>
+                <label for="title">Название проекта</label>
+                <input id="title" name="title" maxlength="250" required th:value="${enteredTitle}">
+                <label for="start">Дата начала</label>
+                <input id="start" type="date" name="start" required th:value="${start}">
+                <label for="end">Плановое завершение</label>
+                <input id="end" type="date" name="end" required th:value="${end}">
+                <button type="submit">Создать проект</button>
+            </form>
+        </aside>
+
+        <div class="listing">
+            <p class="empty" th:if="${projects.isEmpty()}"
+               th:text="${manage ? 'Проектов пока нет.' : 'Вам пока не назначили проекты.'}"></p>
+            <article th:each="p : ${projects}" th:id="${'project-' + p.id}">
+                <div th:if="${changedId == p.id}">
+                    <div th:replace="~{navigation :: feedback}"></div>
+                </div>
+                <p class="state" th:text="${p.status.name}"></p>
+                <h2 th:text="${p.title}"></h2>
+                <dl>
+                    <dt>Тема</dt>
+                    <dd th:text="${p.topic.title}"></dd>
+                    <dt>Сроки</dt>
+                    <dd>
+                        <span th:text="${#temporals.format(p.startDate, 'dd.MM.yyyy')}"></span> —
+                        <span th:text="${#temporals.format(p.plannedEndDate, 'dd.MM.yyyy')}"></span>
+                    </dd>
+                    <dt>Руководитель</dt>
+                    <dd th:text="${p.supervisor == null ? 'Не назначен' : p.supervisor.user.fullName}"></dd>
+                    <dt>Заказчик</dt>
+                    <dd th:text="${p.customer == null ? 'Без заказчика' : p.customer.organizationName}"></dd>
+                    <dt th:if="${p.actualEndDate != null}">Завершён</dt>
+                    <dd th:if="${p.actualEndDate != null}"
+                        th:text="${#temporals.format(p.actualEndDate, 'dd.MM.yyyy')}"></dd>
+                </dl>
+                <div th:if="${manage and p.status.code != 'completed'}">
+                    <details th:open="${changedId == p.id and problem != null}">
+                        <summary>Назначить руководителя и заказчика</summary>
+                        <form method="post" th:action="@{/coordinator/projects/{id}/assign(id=${p.id})}">
+                            <label th:for="${'supervisor-' + p.id}">Руководитель и нагрузка</label>
+                            <select th:id="${'supervisor-' + p.id}" name="supervisorId" required>
+                                <option value="">Выберите руководителя</option>
+                                <option th:each="s : ${supervisors}" th:value="${s.id}"
+                                        th:selected="${p.supervisor != null and s.id == p.supervisor.id}"
+                                        th:text="${s.user.fullName + ' (' + (loads[s.id] ?: 0) + ' из ' + limit + ')'}"></option>
+                            </select>
+                            <label th:for="${'customer-' + p.id}">Внешний заказчик</label>
+                            <select th:id="${'customer-' + p.id}" name="customerId">
+                                <option value="">Без заказчика</option>
+                                <option th:each="customer : ${customers}" th:value="${customer.id}"
+                                        th:selected="${p.customer != null and customer.id == p.customer.id}"
+                                        th:text="${customer.organizationName}"></option>
+                            </select>
+                            <button type="submit">Сохранить назначения</button>
+                        </form>
+                    </details>
+                    <form class="transition" method="post"
+                          th:action="@{/coordinator/projects/{id}/status(id=${p.id})}">
+                        <button th:if="${p.status.code == 'forming'}" type="submit"
+                                class="secondary" name="target" value="in_progress">Перевести в работу</button>
+                        <details th:if="${p.status.code == 'in_progress'}">
+                            <summary>Завершить проект</summary>
+                            <p>После завершения изменить статус и назначения будет нельзя.</p>
+                            <button type="submit" name="target" value="completed">Подтвердить завершение</button>
+                        </details>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>

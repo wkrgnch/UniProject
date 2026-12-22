@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Темы · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('topics')}"></header>
+<main class="workspace">
+    <h1>Темы проектов</h1>
+    <div th:replace="~{navigation :: feedback}"></div>
+    <section class="layout" th:classappend="${manage} ? 'with-editor'">
+        <form class="editor" th:if="${manage}" method="post" th:action="@{/coordinator/topics}">
+            <h2>Новая тема</h2>
+            <label for="title">Название</label>
+            <input id="title" name="title" maxlength="250" required th:value="${enteredTitle}">
+            <label for="description">Описание</label>
+            <textarea id="description" name="description" rows="6" required
+                      th:text="${enteredDescription}"></textarea>
+            <div class="actions">
+                <button type="submit" name="publish" value="true">Опубликовать</button>
+                <button class="secondary" type="submit" name="publish" value="false">В черновики</button>
+            </div>
+        </form>
+        <div class="listing">
+            <p class="empty" th:if="${topics.isEmpty()}"
+               th:text="${manage ? 'Создайте первую тему проекта.' : 'Опубликованных тем пока нет.'}"></p>
+            <article th:each="topic : ${topics}">
+                <p class="state" th:if="${manage}"
+                   th:text="${topic.published ? 'Опубликовано' : 'Черновик'}"></p>
+                <h2 th:text="${topic.title}"></h2>
+                <p class="description" th:text="${topic.description}"></p>
+                <form th:if="${manage and !topic.published}" method="post"
+                      th:action="@{/coordinator/topics/{id}/publish(id=${topic.id})}">
+                    <button class="secondary" type="submit">Опубликовать</button>
+                </form>
+                <a th:if="${manage and topic.published}"
+                   th:href="@{/coordinator/projects(selected=${topic.id})}">Создать проект по теме</a>
+            </article>
+        </div>
+    </section>
+</main>
+</body>
+</html>

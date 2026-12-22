@@ -5,20 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Личный кабинет · UniProject</title>
     <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
 </head>
 <body>
-<header>
-    <a class="brand" th:href="@{/}">UniProject</a>
-    <form method="post" th:action="@{/logout}">
-        <button type="submit">Выйти</button>
-    </form>
-</header>
+<header th:replace="~{navigation :: bar('account')}"></header>
 <main class="profile">
     <p class="overline">Личный кабинет</p>
     <h1 th:text="${fullName}">ФИО</h1>
     <dl>
-        <dt>Роль</dt><dd th:text="${role}"></dd>
-        <dt>Электронная почта</dt><dd th:text="${email}"></dd>
+        <dt>Роль</dt>
+        <dd th:text="${role}"></dd>
+        <dt>Электронная почта</dt>
+        <dd th:text="${email}"></dd>
     </dl>
 </main>
 </body>

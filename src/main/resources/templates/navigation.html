@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="bar(active)">
+    <a class="brand" th:href="@{/}">UniProject</a>
+    <nav aria-label="Разделы">
+        <a th:href="@{/}" th:classappend="${active == 'account'} ? 'current'">Профиль</a>
+        <a th:if="${roleCode == 'coordinator' or roleCode == 'student'}"
+           th:href="@{/{role}/topics(role=${roleCode})}"
+           th:classappend="${active == 'topics'} ? 'current'">Темы</a>
+        <a th:if="${roleCode != 'student'}"
+           th:href="@{/{role}/projects(role=${roleCode})}"
+           th:classappend="${active == 'projects'} ? 'current'"
+           th:text="${roleCode == 'coordinator' ? 'Проекты' : 'Мои проекты'}"></a>
+    </nav>
+    <form method="post" th:action="@{/logout}">
+        <button type="submit">Выйти</button>
+    </form>
+</header>
+
+<div th:fragment="feedback">
+    <p class="feedback" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="feedback warning" role="alert" th:if="${problem}" th:text="${problem}"></p>
+</div>
+</body>
+</html>
