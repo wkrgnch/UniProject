@@ -13,6 +13,8 @@
     <h1 th:text="${manage ? 'Проекты' : 'Мои проекты'}"></h1>
     <p th:if="${manage}">
         <a th:href="@{/coordinator/registration}">Настроить сроки записи</a>
+        ·
+        <a th:href="@{/coordinator/assessments}">Сроки аттестаций</a>
     </p>
     <div th:if="${changedId == null}">
         <div th:replace="~{navigation :: feedback}"></div>
@@ -65,6 +67,9 @@
                     <dd th:if="${p.actualEndDate != null}"
                         th:text="${#temporals.format(p.actualEndDate, 'dd.MM.yyyy')}"></dd>
                 </dl>
+                <p>
+                    <a th:href="@{/{role}/projects/{id}/results(role=${roleCode},id=${p.id})}">Результаты команды</a>
+                </p>
                 <p th:if="${manage or roleCode == 'supervisor'}">
                     <a th:href="@{/{role}/projects/{id}/stages(role=${roleCode},id=${p.id})}">Этапы проекта</a>
                 </p>

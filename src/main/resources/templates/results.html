@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Результаты команды · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('projects')}"></header>
+<main class="workspace" th:with="student=${roleCode == 'student'}">
+    <a th:if="${student}" th:href="@{/student}">К профилю</a>
+    <a th:unless="${student}" th:href="@{/{role}/projects(role=${roleCode})}">К проектам</a>
+    <h1>Результаты команды</h1>
+    <div th:replace="~{navigation :: feedback}"></div>
+    <p th:if="${student}">
+        Для сдачи нужны PDF и PPTX до <span th:text="${limit}"></span> МБ каждый.
+        Любой участник может загрузить или заменить файл до окончания приёма.
+    </p>
+    <section class="listing" aria-label="Аттестации">
+        <p class="empty" th:if="${cards.isEmpty()}">Доступных аттестаций пока нет.</p>
+        <article th:each="card : ${cards}">
+            <p class="state" th:text="${card.state}"></p>
+            <h2 th:text="${card.semester}"></h2>
+            <p th:text="${card.projectTitle}"></p>
+            <p>Приём до <strong th:text="${#temporals.format(card.deadline, 'dd.MM.yyyy HH:mm')}"></strong> МСК</p>
+            <p class="feedback" th:if="${student and !card.editable}"
+               th:text="${now.isBefore(card.deadline.atZone(zone).toInstant()) ? 'Загрузка пока недоступна.' : 'Срок сдачи истёк.'}"></p>
+            <div class="layout periods">
+                <section th:each="material : ${materials}" th:with="item=${card.files[material.code]}">
+                    <h3 th:text="${material.title}"></h3>
+                    <p th:if="${item == null}">Файл не загружен</p>
+                    <div th:if="${item != null}">
+                        <a th:href="@{/{role}/files/{id}(role=${roleCode},id=${item.id})}" th:text="${item.name}"></a>
+                        <p th:text="${item.author}"></p>
+                        <p>
+                            <span th:text="${#temporals.format(item.uploadedAt.atZone(zone), 'dd.MM.yyyy HH:mm')}"></span>
+                            МСК · <span th:text="${(item.size + 1023) / 1024}"></span> КБ
+                        </p>
+                    </div>
+                    <form th:if="${card.editable}" method="post" enctype="multipart/form-data"
+                          th:action="@{/student/results/{project}/{period}(project=${card.projectId},period=${card.periodId})}">
+                        <input type="hidden" name="kind" th:value="${material.code}">
+                        <input type="file" name="file" required th:accept="${material.extension}"
+                               th:aria-label="${material.title}">
+                        <button type="submit" th:text="${item == null ? 'Загрузить' : 'Заменить файл'}"></button>
+                    </form>
+                </section>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

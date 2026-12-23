@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Сроки аттестаций · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('projects')}"></header>
+<main class="workspace">
+    <a th:href="@{/coordinator/projects}">К проектам</a>
+    <h1>Сроки аттестаций</h1>
+    <div th:replace="~{navigation :: feedback}"></div>
+    <div class="layout with-editor">
+        <form class="editor" method="post" th:action="@{/coordinator/assessments}">
+            <h2>Срок сдачи</h2>
+            <p><span th:text="${year}"></span>/<span th:text="${year + 1}"></span> учебный год</p>
+            <label for="semester">Аттестация</label>
+            <select id="semester" name="semester" required>
+                <option value="autumn">Зимняя</option>
+                <option value="spring">Летняя</option>
+            </select>
+            <label for="deadline">Приём до (МСК)</label>
+            <input id="deadline" type="datetime-local" name="deadline" required>
+            <p>Срок общий для всех проектов семестра. Изменить его можно до закрытия приёма.</p>
+            <button type="submit">Сохранить срок</button>
+        </form>
+        <section class="listing" aria-label="Назначенные сроки">
+            <p class="empty" th:if="${periods.isEmpty()}">Сроки ещё не назначены.</p>
+            <article th:each="period : ${periods}">
+                <p class="state" th:text="${period.academicYear + '/' + (period.academicYear + 1)}"></p>
+                <h2 th:text="${period.semester == 'autumn' ? 'Зимняя аттестация' : 'Летняя аттестация'}"></h2>
+                <p>Приём до
+                    <strong th:text="${#temporals.format(period.submissionDeadline.atZone(zone), 'dd.MM.yyyy HH:mm')}"></strong>
+                    МСК
+                </p>
+            </article>
+        </section>
+    </div>
+</main>
+</body>
+</html>

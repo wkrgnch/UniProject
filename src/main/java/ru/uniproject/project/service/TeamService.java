@@ -54,6 +54,16 @@ public class TeamService {
                 .orElseThrow(() -> new IllegalArgumentException("Проект не найден."));
     }
 
+    public List<ProjectMembership> history(String email) {
+        return memberships.findByStudent_IdOrderByJoinedOnDesc(directory.userId(email));
+    }
+
+    @Transactional
+    public Project lockForSubmission(Long id) {
+        return projects.findLockedById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Проект не найден."));
+    }
+
     public ProjectMembership current(String email) {
         return current(directory.userId(email), calendar.today());
     }

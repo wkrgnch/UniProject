@@ -1,7 +1,9 @@
 package ru.uniproject.project.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,11 @@ public class AcademicCalendar {
         String date = environment.getProperty("uniproject.local-date");
         this.localDate = environment.matchesProfiles("local") && date != null
                 ? LocalDate.parse(date) : null;
+    }
+
+    public Instant now() {
+        ZonedDateTime time = ZonedDateTime.now(ZoneId.of("Europe/Moscow"));
+        return localDate == null ? time.toInstant() : time.with(localDate).toInstant();
     }
 
     public LocalDate today() {

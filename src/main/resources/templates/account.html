@@ -18,6 +18,8 @@
         <dt>Электронная почта</dt>
         <dd th:text="${email}"></dd>
         <th:block th:if="${roleCode == 'student'}">
+            <dt>Аттестации</dt>
+            <dd><a th:href="@{/student/results}">Результаты команды</a></dd>
             <dt>Закреплённый проект</dt>
             <dd>
                 <a th:href="@{/student/topics}"
