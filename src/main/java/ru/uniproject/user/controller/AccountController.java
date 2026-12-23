@@ -1,13 +1,14 @@
 package ru.uniproject.user.controller;
 
 import java.security.Principal;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import ru.uniproject.user.service.AccountService;
 
 @Controller
@@ -58,7 +59,14 @@ public class AccountController {
     }
 
     private String profile(Principal principal, Model model, String role) {
-        model.addAttribute("fullName", accounts.getFullName(principal.getName()));
+        String name = accounts.getFullName(principal.getName());
+        String[] parts = name.strip().split("\\s+");
+        String initials = parts[0].substring(0, 1);
+        if (parts.length > 1) {
+            initials += parts[1].substring(0, 1);
+        }
+        model.addAttribute("initials", initials.toUpperCase(Locale.ROOT));
+        model.addAttribute("fullName", name);
         model.addAttribute("email", principal.getName());
         model.addAttribute("role", role);
         return "account";

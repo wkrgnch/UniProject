@@ -6,35 +6,130 @@
     <title>Личный кабинет · UniProject</title>
     <link rel="stylesheet" th:href="@{/css/account.css}">
     <link rel="stylesheet" th:href="@{/css/workspace.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
 </head>
 <body>
 <header th:replace="~{navigation :: bar('account')}"></header>
-<main class="profile">
-    <p class="overline">Личный кабинет</p>
-    <h1 th:text="${fullName}">ФИО</h1>
-    <dl>
-        <dt>Роль</dt>
-        <dd th:text="${role}"></dd>
-        <dt>Электронная почта</dt>
-        <dd th:text="${email}"></dd>
-        <th:block th:if="${roleCode == 'student'}">
-            <dt>ПД за прошлый семестр</dt>
-            <dd th:text="${previousGrade}"></dd>
-            <dt>ПД за текущий семестр</dt>
-            <dd th:text="${currentGrade}"></dd>
-            <dt>Аттестации</dt>
-            <dd><a th:href="@{/student/results}">Результаты команды</a></dd>
-            <dt>Закреплённый проект</dt>
-            <dd>
-                <a th:href="@{/student/topics}"
-                   th:text="${selection == null ? 'Выбрать проект' : selection.project.title}"></a>
-            </dd>
-            <th:block th:if="${selection != null}">
-                <dt>План работы</dt>
-                <dd><a th:href="@{/student/stages}">Этапы проекта</a></dd>
+<main class="cabinet">
+    <section class="identity" aria-label="Личные данные">
+        <div class="portrait" aria-hidden="true" th:text="${initials}"></div>
+        <div>
+            <p class="role-name" th:text="${role}"></p>
+            <h1 th:text="${fullName}"></h1>
+            <p class="contact" th:text="${email}"></p>
+            <p class="organization" th:if="${roleCode == 'customer'}" th:text="${organization}"></p>
+        </div>
+    </section>
+
+    <div class="profile-grid" th:if="${roleCode == 'student'}">
+        <section class="sheet education">
+            <h2>Обучение</h2>
+            <dl class="facts">
+                <dt>Статус</dt>
+                <dd th:text="${student.status}"></dd>
+                <dt>Учебная группа</dt>
+                <dd th:text="${student.groupNumber}"></dd>
+                <dt>Курс</dt>
+                <dd th:text="${student.course ?: '—'}"></dd>
+                <dt>Семестр</dt>
+                <dd th:text="${student.semester ?: '—'}"></dd>
+                <dt>Направление</dt>
+                <dd th:text="${student.field}"></dd>
+                <dt>Специализация</dt>
+                <dd th:text="${student.specialization}"></dd>
+                <dt>Уровень образования</dt>
+                <dd th:text="${student.level}"></dd>
+                <dt>Год набора</dt>
+                <dd th:text="${student.admissionYear}"></dd>
+                <dt>Срок обучения</dt>
+                <dd th:text="${student.duration}"></dd>
+            </dl>
+        </section>
+
+        <div class="profile-stack">
+            <section class="sheet feature">
+                <h2>Мой проект</h2>
+                <th:block th:if="${student.project != null}">
+                    <h3 th:text="${student.project}"></h3>
+                    <dl class="facts">
+                        <dt>Руководитель</dt>
+                        <dd th:text="${student.supervisor ?: 'Не назначен'}"></dd>
+                        <dt>Участие до</dt>
+                        <dd th:text="${#temporals.format(student.endDate, 'dd.MM.yyyy')}"></dd>
+                    </dl>
+                    <a class="profile-action" th:href="@{/student/stages}">Этапы проекта</a>
+                </th:block>
+                <th:block th:unless="${student.project != null}">
+                    <p th:text="${student.restriction ?: 'За вами пока не закреплён проект.'}"></p>
+                    <a class="profile-action" th:href="@{/student/topics}">Посмотреть темы</a>
+                </th:block>
+            </section>
+            <section class="sheet">
+                <h2>Оценки за проектную деятельность</h2>
+                <dl class="marks">
+                    <div>
+                        <dt>Прошлый семестр</dt>
+                        <dd th:text="${previousGrade}"></dd>
+                    </div>
+                    <div>
+                        <dt>Текущий семестр</dt>
+                        <dd th:text="${currentGrade}"></dd>
+                    </div>
+                </dl>
+                <a class="profile-link" th:href="@{/student/results}">Результаты команды</a>
+            </section>
+        </div>
+    </div>
+
+    <div class="profile-grid staff" th:unless="${roleCode == 'student'}">
+        <section class="sheet feature">
+            <th:block th:if="${roleCode == 'coordinator'}">
+                <h2>Управление</h2>
+                <nav class="shortcuts" aria-label="Управление проектами">
+                    <a th:href="@{/coordinator/topics}">Темы проектов</a>
+                    <a th:href="@{/coordinator/projects}">Проекты и команды</a>
+                    <a th:href="@{/coordinator/registration}">Сроки записи и распределение</a>
+                    <a th:href="@{/coordinator/assessments}">Сроки аттестаций</a>
+                </nav>
             </th:block>
-        </th:block>
-    </dl>
+            <th:block th:unless="${roleCode == 'coordinator'}">
+                <h2 th:text="${roleCode == 'supervisor' ? 'Нагрузка' : 'Проекты организации'}"></h2>
+                <p class="load">
+                    <strong th:text="${active}"></strong>
+                    <span th:if="${roleCode == 'supervisor'}" th:text="${' из ' + limit}"></span>
+                </p>
+                <p>Активных проектов</p>
+            </th:block>
+            <dl class="facts summary">
+                <dt>Формирование команды</dt>
+                <dd th:text="${forming}"></dd>
+                <dt>В работе</dt>
+                <dd th:text="${working}"></dd>
+                <dt>Завершено</dt>
+                <dd th:text="${completed}"></dd>
+            </dl>
+        </section>
+        <section class="sheet">
+            <h2>Активные проекты</h2>
+            <p th:if="${recentProjects.isEmpty()}" class="contact">Активных проектов пока нет.</p>
+            <article class="project-line" th:each="project : ${recentProjects}">
+                <p class="role-name" th:text="${project.status.name}"></p>
+                <h3 th:text="${project.title}"></h3>
+                <p class="contact">
+                    Плановое завершение —
+                    <span th:text="${#temporals.format(project.plannedEndDate, 'dd.MM.yyyy')}"></span>
+                </p>
+                <div class="project-links">
+                    <a th:if="${roleCode == 'coordinator'}"
+                       th:href="@{/coordinator/projects/{id}/team(id=${project.id})}">Команда</a>
+                    <a th:if="${roleCode != 'customer'}"
+                       th:href="@{/{role}/projects/{id}/stages(role=${roleCode},id=${project.id})}">Этапы</a>
+                    <a th:href="@{/{role}/projects/{id}/results(role=${roleCode},id=${project.id})}">Результаты команды</a>
+                </div>
+            </article>
+            <a class="profile-action" th:href="@{/{role}/projects(role=${roleCode})}">Все проекты</a>
+        </section>
+    </div>
 </main>
 </body>
 </html>

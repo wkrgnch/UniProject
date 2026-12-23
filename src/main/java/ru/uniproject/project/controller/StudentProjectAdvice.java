@@ -1,30 +1,26 @@
 package ru.uniproject.project.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import ru.uniproject.project.entity.ProjectMembership;
-import ru.uniproject.project.service.TeamService;
+import ru.uniproject.project.service.ProfileService;
 
 @ControllerAdvice(basePackages = "ru.uniproject.user.controller")
 public class StudentProjectAdvice {
 
-    private final TeamService teams;
+    private final ProfileService profiles;
 
-    public StudentProjectAdvice(TeamService teams) {
-        this.teams = teams;
+    public StudentProjectAdvice(ProfileService profiles) {
+        this.profiles = profiles;
     }
 
-    @ModelAttribute("selection")
-    public ProjectMembership selection(Authentication authentication) {
-        if (authentication == null) {
-            return null;
+    @ModelAttribute
+    public void addStudent(Authentication authentication, HttpServletRequest request, Model model) {
+        if (authentication == null || !request.getRequestURI().equals(request.getContextPath() + "/student")) {
+            return;
         }
-        for (var authority : authentication.getAuthorities()) {
-            if ("student".equals(authority.getAuthority())) {
-                return teams.current(authentication.getName());
-            }
-        }
-        return null;
+        model.addAttribute("student", profiles.student(authentication.getName()));
     }
 }
