@@ -57,6 +57,23 @@ public class ReviewService {
         this.calendar = calendar;
     }
 
+    public SemesterGrades semesterGrades(String email) {
+        Long studentId = directory.userId(email);
+        LocalDate today = calendar.today();
+        short year = calendar.year(today);
+        boolean spring = calendar.spring(today);
+        short previousYear = spring ? year : (short) (year - 1);
+
+        String previous = gradeForSemester(studentId, previousYear, spring ? "autumn" : "spring");
+        String current = gradeForSemester(studentId, year, spring ? "spring" : "autumn");
+        return new SemesterGrades(previous, current);
+    }
+
+    private String gradeForSemester(Long studentId, short year, String semester) {
+        List<Short> scores = evaluations.scores(studentId, year, semester, calendar.now());
+        return scores.isEmpty() ? "—" : scores.get(0).toString();
+    }
+
     private String restriction(AssessmentPeriod period, boolean complete) {
         if (period.getClosedAt() != null) {
             return "Оценивание за семестр закрыто.";
@@ -104,9 +121,13 @@ public class ReviewService {
     }
 
     Review view(Project project, AssessmentPeriod period, String role, Long studentId, boolean complete) {
+        String notice = restriction(period, complete);
+        if (!complete || calendar.now().isBefore(period.getSubmissionDeadline())) {
+            return new Review(false, false, notice, List.of(), null, null, null);
+        }
+
         Assessment assessment = assessments.findByProject_IdAndAssessmentPeriod_Id(project.getId(), period.getId())
                 .orElse(null);
-        String notice = restriction(period, complete);
         Short score = null;
         List<StudentGrade> grades = List.of();
         if ("supervisor".equals(role) || "coordinator".equals(role)) {
@@ -118,7 +139,7 @@ public class ReviewService {
 
         Comment comment = assessment == null ? null : results.findByAssessment_Id(assessment.getId())
                 .flatMap(result -> comments.findById(result.getId())).orElse(null);
-        return new Review(notice == null, notice, grades, score,
+        return new Review(notice == null, true, notice, grades, score,
                 comment == null ? null : comment.getCommentText(),
                 comment == null ? null : comment.getCustomer().getUser().getFullName());
     }

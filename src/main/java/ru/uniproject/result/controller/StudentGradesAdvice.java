@@ -1,27 +1,20 @@
 package ru.uniproject.result.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.LocalDate;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import ru.uniproject.project.service.AcademicCalendar;
-import ru.uniproject.result.repository.EvaluationRepository;
-import ru.uniproject.user.service.DirectoryService;
+import ru.uniproject.result.service.ReviewService;
+import ru.uniproject.result.service.SemesterGrades;
 
 @ControllerAdvice(basePackages = "ru.uniproject.user.controller")
 public class StudentGradesAdvice {
 
-    private final EvaluationRepository evaluations;
-    private final AcademicCalendar calendar;
-    private final DirectoryService directory;
+    private final ReviewService reviews;
 
-    public StudentGradesAdvice(EvaluationRepository evaluations, AcademicCalendar calendar,
-                               DirectoryService directory) {
-        this.evaluations = evaluations;
-        this.calendar = calendar;
-        this.directory = directory;
+    public StudentGradesAdvice(ReviewService reviews) {
+        this.reviews = reviews;
     }
 
     @ModelAttribute
@@ -34,18 +27,8 @@ public class StudentGradesAdvice {
             return;
         }
 
-        Long studentId = directory.userId(authentication.getName());
-        LocalDate today = calendar.today();
-        short year = calendar.year(today);
-        boolean spring = calendar.spring(today);
-        short previousYear = spring ? year : (short) (year - 1);
-
-        model.addAttribute("currentGrade", grade(studentId, year, spring ? "spring" : "autumn"));
-        model.addAttribute("previousGrade", grade(studentId, previousYear, spring ? "autumn" : "spring"));
-    }
-
-    private String grade(Long studentId, short year, String semester) {
-        var scores = evaluations.scores(studentId, year, semester);
-        return scores.isEmpty() ? "—" : scores.get(0).toString();
+        SemesterGrades grades = reviews.semesterGrades(authentication.getName());
+        model.addAttribute("currentGrade", grades.current());
+        model.addAttribute("previousGrade", grades.previous());
     }
 }
