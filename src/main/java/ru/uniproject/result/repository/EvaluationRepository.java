@@ -1,5 +1,6 @@
 package ru.uniproject.result.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,8 +19,9 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
             where e.student.id = :studentId
               and e.assessment.assessmentPeriod.academicYear = :year
               and e.assessment.assessmentPeriod.semester = :semester
+              and e.assessment.assessmentPeriod.submissionDeadline <= :now
             order by e.evaluatedAt desc
             """)
     List<Short> scores(@Param("studentId") Long studentId, @Param("year") short year,
-                       @Param("semester") String semester);
+                       @Param("semester") String semester, @Param("now") Instant now);
 }

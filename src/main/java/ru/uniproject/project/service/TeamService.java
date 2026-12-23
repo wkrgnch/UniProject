@@ -59,7 +59,10 @@ public class TeamService {
     }
 
     public List<ProjectMembership> history(String email) {
-        return memberships.findByStudent_IdOrderByJoinedOnDesc(directory.userId(email));
+        LocalDate today = calendar.today();
+        return memberships.findByStudent_IdOrderByJoinedOnDesc(directory.userId(email)).stream()
+                .filter(entry -> visibleOn(entry, today))
+                .toList();
     }
 
     @Transactional
@@ -69,10 +72,27 @@ public class TeamService {
     }
 
     public ProjectMembership current(String email) {
-        return current(directory.userId(email), calendar.today());
+        LocalDate today = calendar.today();
+        ProjectMembership entry = reservation(directory.userId(email), today);
+        return entry != null && visibleOn(entry, today) ? entry : null;
     }
 
-    private ProjectMembership current(Long studentId, LocalDate today) {
+    private boolean visibleOn(ProjectMembership entry, LocalDate today) {
+        if (!entry.getJoinedOn().isAfter(today)) {
+            return true;
+        }
+
+        // При августовской записи дата вступления в команду приходится на 1 сентября.
+        ProjectPeriod period = entry.getPeriod();
+        return today.getMonthValue() == 8
+                && period.getAcademicYear() == calendar.year(today)
+                && !"spring".equals(period.getPeriodKind())
+                && period.getRegistrationOpen() != null
+                && !today.isBefore(period.getRegistrationOpen())
+                && entry.getJoinedOn().equals(period.getStartDate());
+    }
+
+    private ProjectMembership reservation(Long studentId, LocalDate today) {
         for (ProjectMembership entry : memberships.findByStudent_IdAndPeriod_AcademicYear(
                 studentId, calendar.year(today))) {
             if (reserved(entry, today)) {
@@ -106,7 +126,7 @@ public class TeamService {
         if (reason != null) {
             return reason;
         }
-        if (current(student.getId(), today) != null) {
+        if (reservation(student.getId(), today) != null) {
             return "За студентом уже закреплён проект.";
         }
         if (self && calendar.spring(today) && calendar.semester(student, today) != 2) {
