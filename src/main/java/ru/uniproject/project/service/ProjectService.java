@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.uniproject.project.entity.Project;
@@ -54,6 +55,31 @@ public class ProjectService {
 
     public List<Project> forCustomer(String email) {
         return projects.findByCustomer_Id(directory.userId(email));
+    }
+
+    public Project supervisedProject(Long id, String email) {
+        Project project = projects.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Проект не найден."));
+        checkSupervisor(project, email);
+        return project;
+    }
+
+    @Transactional
+    public Project lockSupervisedProject(Long id, String email) {
+        Project project = projects.findLockedById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Проект не найден."));
+        checkSupervisor(project, email);
+        if ("completed".equals(project.getStatus().getCode())) {
+            throw new IllegalArgumentException("Проект завершён. Изменять этапы нельзя.");
+        }
+        return project;
+    }
+
+    private void checkSupervisor(Project project, String email) {
+        if (project.getSupervisor() == null
+                || !project.getSupervisor().getId().equals(directory.userId(email))) {
+            throw new AccessDeniedException("Проект назначен другому руководителю.");
+        }
     }
 
     public int supervisorLimit() {

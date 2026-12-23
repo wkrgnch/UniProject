@@ -23,6 +23,10 @@
                 <a th:href="@{/student/topics}"
                    th:text="${selection == null ? 'Выбрать проект' : selection.project.title}"></a>
             </dd>
+            <th:block th:if="${selection != null}">
+                <dt>План работы</dt>
+                <dd><a th:href="@{/student/stages}">Этапы проекта</a></dd>
+            </th:block>
         </th:block>
     </dl>
 </main>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Этапы проекта · UniProject</title>
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="stylesheet" th:href="@{/css/workspace.css}">
+</head>
+<body>
+<header th:replace="~{navigation :: bar('projects')}"></header>
+<main class="workspace" th:with="editable=${roleCode == 'supervisor' and !plan.completed}">
+    <a th:if="${roleCode == 'student'}" th:href="@{/student}">К профилю</a>
+    <a th:unless="${roleCode == 'student'}" th:href="@{/{role}/projects(role=${roleCode})}">К проектам</a>
+    <h1>Этапы проекта</h1>
+    <h2 th:text="${plan.title}"></h2>
+    <p>
+        <span th:text="${#temporals.format(plan.start, 'dd.MM.yyyy')}"></span> —
+        <span th:text="${#temporals.format(plan.end, 'dd.MM.yyyy')}"></span>
+    </p>
+    <div th:replace="~{navigation :: feedback}"></div>
+    <p class="feedback" th:if="${plan.completed}">Проект завершён. План доступен для просмотра.</p>
+    <div class="layout" th:classappend="${editable} ? 'with-editor'">
+        <form class="editor" th:if="${editable}" method="post"
+              th:action="@{/supervisor/projects/{id}/stages(id=${plan.projectId})}">
+            <h2>Новый этап</h2>
+            <label for="title">Название этапа</label>
+            <input id="title" name="title" maxlength="250" required th:value="${enteredTitle}">
+            <label for="dueDate">Срок выполнения</label>
+            <input id="dueDate" type="date" name="dueDate" required
+                   th:min="${plan.start}" th:max="${plan.end}" th:value="${enteredDate}">
+            <button type="submit">Добавить этап</button>
+        </form>
+        <section class="listing" aria-label="План работы">
+            <p class="empty" th:if="${plan.stages.isEmpty()}">В проекте пока нет этапов.</p>
+            <article th:each="stage : ${plan.stages}">
+                <p class="state" th:text="${stage.status.name}"></p>
+                <h2 th:text="${stage.title}"></h2>
+                <p>Срок выполнения — <span th:text="${#temporals.format(stage.dueDate, 'dd.MM.yyyy')}"></span></p>
+                <p th:if="${stage.completedOn != null}">
+                    Завершён <span th:text="${#temporals.format(stage.completedOn, 'dd.MM.yyyy')}"></span>
+                </p>
+                <form th:if="${editable and stage.status.code != 'completed'}" method="post"
+                      th:action="@{/supervisor/projects/{id}/stages/{stageId}/status(id=${plan.projectId},stageId=${stage.id})}">
+                    <button class="secondary" type="submit" name="target" value="in_progress"
+                            th:if="${stage.status.code == 'not_started'}">Перевести в работу</button>
+                    <button class="secondary" type="submit" name="target" value="completed"
+                            th:if="${stage.status.code == 'in_progress'}">Завершить этап</button>
+                </form>
+            </article>
+        </section>
+    </div>
+</main>
+</body>
+</html>

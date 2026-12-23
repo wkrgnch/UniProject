@@ -65,6 +65,9 @@
                     <dd th:if="${p.actualEndDate != null}"
                         th:text="${#temporals.format(p.actualEndDate, 'dd.MM.yyyy')}"></dd>
                 </dl>
+                <p th:if="${manage or roleCode == 'supervisor'}">
+                    <a th:href="@{/{role}/projects/{id}/stages(role=${roleCode},id=${p.id})}">Этапы проекта</a>
+                </p>
                 <p th:if="${manage}">
                     <a th:href="@{/coordinator/projects/{id}/team(id=${p.id})}">Состав команды</a>
                 </p>
