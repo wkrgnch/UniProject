@@ -16,4 +16,7 @@ public interface AssessmentPeriodRepository extends JpaRepository<AssessmentPeri
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AssessmentPeriod> findLockedByAcademicYearAndSemester(short year, String semester);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<AssessmentPeriod> findLockedById(Long id);
 }

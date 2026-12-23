@@ -6,5 +6,5 @@ import ru.uniproject.result.repository.FileInfo;
 
 public record SubmissionCard(Long projectId, String projectTitle, Long periodId, String semester,
                              LocalDateTime deadline, boolean editable, String state,
-                             Map<String, FileInfo> files) {
+                             Map<String, FileInfo> files, Review review) {
 }

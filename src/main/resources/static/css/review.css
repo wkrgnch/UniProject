@@ -1,0 +1,38 @@
+.grade-row,
+.grade-row form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.grade-row {
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.grade-row span {
+    display: block;
+    margin-top: 5px;
+    color: #655c5f;
+    font-size: 14px;
+}
+
+.grade-row select {
+    width: 76px;
+}
+
+.grade-row button {
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .grade-row {
+        flex-wrap: wrap;
+    }
+
+    .grade-row form {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+}

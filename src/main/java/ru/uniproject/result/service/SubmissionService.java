@@ -30,6 +30,7 @@ import ru.uniproject.user.service.DirectoryService;
 @Transactional(readOnly = true)
 public class SubmissionService {
 
+    private final ReviewService reviews;
     private final AssessmentService schedule;
     private final AssessmentPeriodRepository periods;
     private final ResultRepository results;
@@ -40,7 +41,8 @@ public class SubmissionService {
 
     public SubmissionService(AssessmentService schedule, AssessmentPeriodRepository periods,
                              ResultRepository results, ResultFileRepository files, TeamService teams,
-                             DirectoryService directory, AcademicCalendar calendar) {
+                             DirectoryService directory, AcademicCalendar calendar, ReviewService reviews) {
+        this.reviews = reviews;
         this.schedule = schedule;
         this.periods = periods;
         this.results = results;
@@ -77,7 +79,8 @@ public class SubmissionService {
         for (AssessmentPeriod period : schedule.all()) {
             for (ProjectMembership entry : history) {
                 if (participated(entry, period) && schedule.covers(entry.getProject(), period)) {
-                    cards.add(card(entry.getProject(), period, canUpload(entry, period, calendar.now())));
+                    cards.add(card(entry.getProject(), period, canUpload(entry, period, calendar.now()),
+                            "student", entry.getStudent().getId()));
                 }
             }
         }
@@ -91,13 +94,14 @@ public class SubmissionService {
         List<SubmissionCard> cards = new ArrayList<>();
         for (AssessmentPeriod period : schedule.all()) {
             if (schedule.covers(project, period)) {
-                cards.add(card(project, period, false));
+                cards.add(card(project, period, false, role, null));
             }
         }
         return cards;
     }
 
-    private SubmissionCard card(Project project, AssessmentPeriod period, boolean editable) {
+    private SubmissionCard card(Project project, AssessmentPeriod period, boolean editable,
+                                String role, Long studentId) {
         Map<String, FileInfo> materials = new HashMap<>();
         for (FileInfo file : files.describeFiles(project.getId(), period.getId())) {
             materials.put(file.getKind(), file);
@@ -109,7 +113,8 @@ public class SubmissionService {
         };
         return new SubmissionCard(project.getId(), project.getTitle(), period.getId(),
                 schedule.label(period), LocalDateTime.ofInstant(period.getSubmissionDeadline(),
-                AssessmentService.MOSCOW), editable, state, materials);
+                        AssessmentService.MOSCOW), editable, state, materials,
+                reviews.view(project, period, role, studentId, materials.size() == 2));
     }
 
     private void checkAccess(String role, String email, Project project, AssessmentPeriod period) {

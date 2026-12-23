@@ -36,6 +36,16 @@
                     <strong th:text="${#temporals.format(period.submissionDeadline.atZone(zone), 'dd.MM.yyyy HH:mm')}"></strong>
                     МСК
                 </p>
+                <p class="state" th:if="${period.closedAt != null}">Оценивание закрыто</p>
+                <p class="state" th:if="${now.isBefore(period.submissionDeadline)}">Срок сдачи ещё не наступил</p>
+                <details th:if="${period.closedAt == null and !now.isBefore(period.submissionDeadline)}">
+                    <summary>Закрыть оценивание за семестр</summary>
+                    <p>Проверьте оценки и отзывы по всем проектам. После закрытия добавить или исправить
+                        их будет нельзя, даже если у кого-то пока нет оценки.</p>
+                    <form method="post" th:action="@{/coordinator/assessments/{id}/close(id=${period.id})}">
+                        <button type="submit">Подтвердить закрытие для всех проектов</button>
+                    </form>
+                </details>
             </article>
         </section>
     </div>

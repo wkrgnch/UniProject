@@ -45,6 +45,7 @@ public class SubmissionController {
     public String deadlines(Model model) {
         model.addAttribute("year", calendar.year(calendar.today()));
         model.addAttribute("periods", schedule.all());
+        model.addAttribute("now", calendar.now());
         model.addAttribute("zone", AssessmentService.MOSCOW);
         return "assessments";
     }
